@@ -3,13 +3,14 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>CSV Quiz Web — 間違えた問題だけを、くり返し解けるクイズ</title>
+  <title>CSV Quiz Web — 間違いの「モヤ」を晴らす、暗記のクイズ</title>
   <meta name="description" content="試験や資格の勉強をしている人のための、無料のクイズ作成・復習サイトです。AI や表計算ソフトで作った問題（CSV）を読み込んで解き、間違えた問題だけを解き直せます。登録は不要です。">
   <link rel="icon" href="./assets/icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./assets/tokens.css">
   <link rel="stylesheet" href="./assets/base.css">
   <link rel="stylesheet" href="./assets/components.css">
   <link rel="stylesheet" href="./assets/app.css">
+  <link rel="stylesheet" href="./assets/game.css">
 </head>
 <body>
   <div class="page-shell">
@@ -35,17 +36,32 @@
         <div class="container hero__inner">
           <div>
             <p class="hero__eyebrow">定期試験や資格の勉強をしている人へ</p>
-            <h1 id="hero-heading" class="hero__title">間違えた問題だけを、くり返し解けます。</h1>
+            <h1 id="hero-heading" class="hero__title"><span class="nobreak">間違いの「モヤ」を、</span><span class="nobreak">ぜんぶ晴らそう。</span></h1>
             <p class="hero__lead">
-              ノートを読み返すだけでは、覚えたかどうかが分かりません。覚えたい内容を AI に渡して問題を作り、このサイトに読み込むと、すぐにクイズとして解けます。
+              自分で作った問題で遊べる、暗記のクイズです。間違えた問題は「モヤ」になって残り、正解すると晴れます。どこが苦手かが、残ったモヤで分かります。
             </p>
             <div class="cluster">
-              <a class="btn btn--primary" href="./app.html">サンプル問題を解いてみる</a>
+              <a class="btn btn--primary btn--big" href="./app.html">モヤを晴らしに行く</a>
               <a class="btn" href="#csv-prompt">問題の作り方を見る</a>
             </div>
             <p class="hero__note">登録は不要です。問題と成績は、お使いの端末の中だけに保存します。</p>
           </div>
-          <img class="hero__shot" src="./assets/app-screen.png" width="780" height="1490" alt="クイズの画面。4つの選択肢から1つを選んだ直後で、正解と解説、次の問題へ進むボタンが表示されています。">
+          <div class="demo" id="demo">
+            <div class="sky" aria-hidden="true">
+              <div class="sky__sun"></div><div class="sky__cloud sky__cloud--1"></div><div class="sky__cloud sky__cloud--2"></div><div class="sky__hills"></div>
+              <div class="sky__moya"></div>
+            </div>
+            <div class="demo__body">
+              <p class="demo__question">おためし: 1週間は何時間ですか？</p>
+              <div class="demo__choices" role="group" aria-label="選択肢">
+                <button type="button" class="btn choice-btn" data-answer="no"><span class="choice-btn__num">1</span><span>144時間</span><span class="choice-btn__mark"></span></button>
+                <button type="button" class="btn choice-btn" data-answer="yes"><span class="choice-btn__num">2</span><span>168時間</span><span class="choice-btn__mark"></span></button>
+                <button type="button" class="btn choice-btn" data-answer="no"><span class="choice-btn__num">3</span><span>196時間</span><span class="choice-btn__mark"></span></button>
+              </div>
+              <p class="demo__message" aria-live="polite">選ぶと、モヤが反応します。</p>
+              <button type="button" class="btn btn--sm" data-sound-toggle>♪ 音を出す</button>
+            </div>
+          </div>
         </div>
       </section>
 
@@ -61,12 +77,12 @@
             <li class="step-card">
               <span class="step-card__num">ステップ 2</span>
               <h3 class="step-card__title">読み込んで解く</h3>
-              <p>ファイルを選ぶと、クイズになります。答えるたびに、正解と解説が出ます。</p>
+              <p>ファイルを選ぶと、クイズになります。続けて正解するとコンボになり、得点が伸びます。答えるたびに、解説も出ます。</p>
             </li>
             <li class="step-card">
               <span class="step-card__num">ステップ 3</span>
-              <h3 class="step-card__title">間違いだけを解き直す</h3>
-              <p>間違えた問題だけが残ります。正解すると外れるので、全部なくなるまでくり返せます。</p>
+              <h3 class="step-card__title">モヤを晴らす</h3>
+              <p>間違えた問題だけが、モヤになって残ります。正解すると晴れるので、全部なくなるまで挑戦できます。</p>
             </li>
           </ol>
         </div>
@@ -77,8 +93,16 @@
           <h2 id="features-heading" class="section-heading">できること</h2>
           <div class="grid-auto features">
             <article class="card">
+              <h3 class="card__title">レベルとランクがあります</h3>
+              <p>正解すると経験値がたまり、レベルが上がります。1回ごとに S から C のランクも付きます。</p>
+            </article>
+            <article class="card">
               <h3 class="card__title">同じ問題ばかり出ません</h3>
               <p>まだ出ていない問題から先に出します。全問が1周するまで、同じ問題は出ません。</p>
+            </article>
+            <article class="card">
+              <h3 class="card__title">音と演出を選べます</h3>
+              <p>BGM と効果音は、最初に「あり」「なし」を選べます。解いている間の演出は短く、問題文にはかかりません。演出を止めることもできます。</p>
             </article>
             <article class="card">
               <h3 class="card__title">続きから解けます</h3>
@@ -230,5 +254,9 @@ index,group,quiz,answer,instruction,1,2,3,4
   </div>
 
   <script src="./assets/common.js"></script>
+  <script src="./assets/prefs.js"></script>
+  <script src="./assets/sound.js"></script>
+  <script src="./assets/effects.js"></script>
+  <script src="./assets/demo.js"></script>
 </body>
 </html>

@@ -5,7 +5,7 @@ ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT_DIR"
 
 echo "==> Running unit tests (Node.js)"
-node --test tests/quiz-core.test.mjs
+node --test tests/quiz-core.test.mjs tests/game-core.test.mjs
 
 echo "==> Checking static site HTML structure under pages/"
 python3 - <<'PY'

@@ -10,6 +10,7 @@
   <link rel="stylesheet" href="./assets/base.css">
   <link rel="stylesheet" href="./assets/components.css">
   <link rel="stylesheet" href="./assets/app.css">
+  <link rel="stylesheet" href="./assets/game.css">
 </head>
 <body>
   <div class="page-shell" id="appShell">
@@ -26,8 +27,9 @@
             <a class="nav-tab" href="./index.html">使い方・問題の作り方</a>
             <a class="nav-tab" href="./app.html" aria-current="page">クイズアプリ</a>
           </nav>
-          <button type="button" class="btn btn--sm" id="openMergeBtn">セットを統合する</button>
           <button type="button" class="btn btn--sm" id="openBackupBtn">バックアップを開く</button>
+          <button type="button" class="btn btn--sm" id="openPrefsBtn">音と演出を変える</button>
+          <button type="button" class="btn btn--sm" data-sound-toggle>♪ 音を出す</button>
         </div>
       </div>
     </header>
@@ -39,6 +41,15 @@
         <!-- 1. ホーム画面 -->
         <section id="viewHome" aria-labelledby="home-heading">
           <h2 id="home-heading" class="visually-hidden">問題セット管理</h2>
+
+          <div class="card player">
+            <div class="player__level"><span>レベル<b id="playerLevel">1</b></span></div>
+            <div>
+              <p><strong id="playerMoya"></strong></p>
+              <div class="progress-track" aria-hidden="true"><div class="progress-fill" id="playerBar"></div></div>
+              <p class="text-muted" id="playerXp"></p>
+            </div>
+          </div>
 
           <div id="resumeBanner" class="notice notice--warn hidden" style="margin-bottom: var(--space-4);">
             <div class="section-bar" style="margin-bottom: 0;">
@@ -56,7 +67,10 @@
           <div class="card" style="margin-bottom: var(--space-4);">
             <div class="section-bar">
               <h3>登録済みの問題セット</h3>
-              <span class="text-sm text-muted" id="setCountLabel">0 件</span>
+              <div class="cluster">
+                <span class="text-sm text-muted" id="setCountLabel">0 件</span>
+                <button type="button" class="btn btn--sm" id="openMergeBtn">セットを統合する</button>
+              </div>
             </div>
             <div class="set-list" id="setList"></div>
           </div>
@@ -118,7 +132,7 @@
               </div>
               <p class="text-sm text-muted" id="cycleInfoText"></p>
               <div>
-                <button type="button" class="btn btn--primary" id="startQuizBtn">クイズを始める</button>
+                <button type="button" class="btn btn--primary" id="startQuizBtn" data-quiet>クイズを始める</button>
               </div>
             </div>
           </div>
@@ -127,6 +141,14 @@
         <!-- 3. 演習画面 -->
         <section id="viewQuiz" class="hidden" aria-labelledby="quiz-heading">
           <h2 id="quiz-heading" class="visually-hidden">クイズ演習</h2>
+          <div class="sky sky--quiz" id="stage" aria-hidden="true">
+            <div class="sky__sun"></div><div class="sky__cloud sky__cloud--1"></div><div class="sky__cloud sky__cloud--2"></div><div class="sky__hills"></div>
+            <div class="sky__moya" id="stageMoya"></div>
+            <div class="sky__hud">
+              <span class="hud-chip" id="hudCombo"><b>0</b> コンボ</span>
+              <span class="hud-chip"><b id="hudScore">0</b> 点</span>
+            </div>
+          </div>
           <div class="quiz-topbar">
             <span class="text-sm text-muted" id="quizSetLabel">セット名</span>
             <div class="cluster">
@@ -138,7 +160,7 @@
             <div class="progress-fill" id="quizProgressBar"></div>
           </div>
 
-          <div class="card">
+          <div class="card" id="quizCard">
             <div class="cluster" style="margin-bottom: var(--space-3);">
               <span class="badge badge--accent hidden" id="quizModeBadge"></span>
               <span class="badge hidden" id="quizGroupBadge"></span>
@@ -153,7 +175,7 @@
             </div>
 
             <div class="feedback-actions">
-              <button type="button" class="btn btn--primary hidden" id="nextQuestionBtn">次の問題へ進む</button>
+              <button type="button" class="btn btn--primary hidden" id="nextQuestionBtn" data-quiet>次の問題へ進む</button>
             </div>
             <p class="kbd-hint">キーボードでは、数字キー（10番目は 0）で答え、Enter で次へ進めます。</p>
           </div>
@@ -163,10 +185,22 @@
         <section id="viewResult" class="hidden" aria-labelledby="result-heading">
           <h2 id="result-heading" class="visually-hidden">演習結果と復習</h2>
           <div class="card" style="margin-bottom: var(--space-4);">
+            <div class="sky sky--result" id="resultSky" aria-hidden="true">
+              <div class="sky__sun"></div><div class="sky__cloud sky__cloud--1"></div><div class="sky__cloud sky__cloud--2"></div><div class="sky__hills"></div>
+              <div class="rank" id="resultRank"></div>
+              <div class="moya-row" id="resultMoya"></div>
+            </div>
             <div class="score-hero">
               <p class="text-sm text-muted" id="resultSetLabel"></p>
               <div class="score-hero__big" id="resultScoreText">0 / 0 問正解</div>
               <div class="score-hero__sub" id="resultRateText">正答率 0%</div>
+              <p class="result-message" id="resultMessage"></p>
+              <dl class="game-stats">
+                <div><dt>ランク</dt><dd id="resultRankText"></dd></div>
+                <div><dt>得点</dt><dd id="resultGameScore">0</dd></div>
+                <div><dt>最大コンボ</dt><dd id="resultMaxCombo">0</dd></div>
+                <div><dt>レベル</dt><dd id="resultLevel">1</dd></div>
+              </dl>
               <div class="cluster" style="justify-content: center;">
                 <button type="button" class="btn btn--primary hidden" id="retryWrongBtn">間違えた問題に再挑戦する</button>
                 <button type="button" class="btn" id="playAgainBtn">続けて演習する</button>
@@ -243,6 +277,50 @@
     </div>
   </div>
 
+  <!-- 音と演出の設定 -->
+  <div class="modal-backdrop" id="prefsModal" role="dialog" aria-modal="true" aria-labelledby="prefsModalTitle">
+    <div class="modal">
+      <h3 id="prefsModalTitle">音と演出</h3>
+      <div class="stack" style="margin-bottom: var(--space-4);">
+        <div class="field">
+          <label class="field__label" for="bgmRange">BGM の音量</label>
+          <input class="range" type="range" id="bgmRange" min="0" max="100" step="5">
+        </div>
+        <div class="field">
+          <label class="field__label" for="seRange">効果音の音量</label>
+          <input class="range" type="range" id="seRange" min="0" max="100" step="5">
+        </div>
+        <div class="field">
+          <label class="field__label" for="effectsSelect">演出</label>
+          <select class="select" id="effectsSelect">
+            <option value="full">ふつう</option>
+            <option value="calm">出さない</option>
+          </select>
+          <span class="field__hint">端末で「視差効果を減らす」を選んでいるときは、いつも出しません。</span>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn" data-sound-toggle>♪ 音を出す</button>
+        <button type="button" class="btn btn--primary" id="prefsCloseBtn">閉じる</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 最初に1回だけ出す画面(音を出してよいかを選びます) -->
+  <div class="modal-backdrop title-screen" id="titleModal" role="dialog" aria-modal="true" aria-labelledby="titleModalTitle">
+    <div class="sky title-screen__panel">
+      <div class="sky__sun"></div><div class="sky__cloud sky__cloud--1"></div><div class="sky__cloud sky__cloud--2"></div><div class="sky__hills"></div>
+      <h2 class="title-screen__logo" id="titleModalTitle"><span>CSV Quiz Web</span></h2>
+      <p class="title-screen__copy">間違いの「モヤ」を、ぜんぶ晴らそう。</p>
+      <div class="moya-row" id="titleMoya" aria-hidden="true"></div>
+      <div class="cluster">
+        <button type="button" class="btn btn--primary btn--big" id="startWithSoundBtn" data-quiet>♪ 音ありで始める</button>
+        <button type="button" class="btn" id="startSilentBtn">音なしで始める</button>
+      </div>
+      <p class="title-screen__copy text-sm">BGM が流れます。あとから変えられます。</p>
+    </div>
+  </div>
+
   <!-- 汎用確認・入力ダイアログ（DOM末尾・最前面 z-index: 150） -->
   <div class="modal-backdrop" id="dialogModal" role="dialog" aria-modal="true" aria-labelledby="dialogTitle">
     <div class="modal">
@@ -263,7 +341,11 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script src="./assets/quiz-core.js"></script>
+  <script src="./assets/game-core.js"></script>
   <script src="./assets/samples.js"></script>
+  <script src="./assets/prefs.js"></script>
+  <script src="./assets/sound.js"></script>
+  <script src="./assets/effects.js"></script>
   <script src="./assets/app.js"></script>
 </body>
 </html>

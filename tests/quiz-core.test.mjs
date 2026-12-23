@@ -148,6 +148,7 @@ test('normalizeBackup: 正しいものは受け入れ、壊れたものは受け
   assert.equal(ok.sets.length, 1);
   assert.equal(ok.history.length, 1);
   assert.equal(ok.activeSession, null);
+  assert.equal(ok.xp, 0);
 
   for (const bad of [null, 1, {}, { sets: 1 }, { sets: [{ id: 's', name: 'x', questions: [{ index: 1 }] }], history: [] },
     { sets: [{ id: 's', name: 'x', questions: [{ ...q, answer: 3 }] }], history: [] }]) {

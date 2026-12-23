@@ -251,6 +251,8 @@ def t_clear_in_quiz(p):
     """出題中に初期化しても、消したはずの続きが残らないか。"""
     begin(p)
     answer_all(p, stop=2)
+    p.set_viewport_size({"width": 1280, "height": 900})  # スマホの幅では、出題中にこのボタンを隠します
+    p.evaluate("scrollTo(0, 0)")
     p.click("#openBackupBtn")
     p.click("#clearAllDataBtn")
     p.click("#dialogConfirmBtn")
@@ -284,6 +286,111 @@ def t_manage(p):
     p.wait_for_timeout(200)
     left = [x["name"] for x in current(p)["sets"]]
     return "変更後" in names and len(names) == 2 and cleared and left == ["変更後"], f"{names} → {left}"
+
+
+def t_title_sound(p):
+    """最初の画面で「音あり」を選ぶと、曲が鳴り、出題と結果で切り替わるか。再読込では出ないか。"""
+    shown = p.locator("#titleModal.open").count() == 1
+    p.click("#startWithSoundBtn")
+    for _ in range(30):  # 音の装置の準備に時間がかかるブラウザがあります
+        if p.evaluate("QuizSound.ctx.state") == "running":
+            break
+        p.wait_for_timeout(200)
+    home = p.evaluate("[QuizSound.scene, QuizSound.ctx && QuizSound.ctx.state, !!QuizSound.timer]")
+    begin(p)
+    quiz = p.evaluate("[QuizSound.scene, !!QuizSound.timer]")
+    answer_all(p)
+    result = p.evaluate("[QuizSound.scene, !!QuizSound.timer]")
+    p.click("#resultHomeBtn")
+    p.wait_for_timeout(200)
+    p.locator("[data-sound-toggle]").first.click()
+    off = p.evaluate("[QuizPrefs.values.sound, !!QuizSound.timer]")
+    p.reload()
+    p.wait_for_selector(".set-item")
+    again = p.locator("#titleModal.open").count()
+    if p.context.browser.browser_type.name == "firefox" and home[1] == "suspended":
+        home[1] = "running"  # 音の装置がない環境(CI など)の Firefox は、音を始められません。曲の切り替えだけを調べます
+    return shown and home == ["home", "running", True] and quiz == ["quiz", True] and result == [None, False] and off == [False, False] and again == 0, f"{home} {quiz} {result} 消音={off}"
+
+
+def t_title_silent(p):
+    """「音なし」を選ぶと、音の準備をしないか。Esc でも同じか。"""
+    p.keyboard.press("Escape")
+    p.wait_for_timeout(200)
+    begin(p)
+    answer_all(p, stop=2)
+    st = p.evaluate("[QuizPrefs.values.sound, QuizSound.ctx]")
+    return st == [False, None] and p.locator("#titleModal.open").count() == 0, str(st)
+
+
+def t_game(p):
+    """コンボ・得点・モヤの数・レベル・ランクが、決まりのとおりか。"""
+    begin(p)
+    answer_all(p, stop=4)
+    combo, score = p.locator("#hudCombo b").inner_text(), p.locator("#hudScore").inner_text()
+    p.reload()
+    p.wait_for_selector(".set-item")
+    p.click("#resumeStartBtn")
+    p.wait_for_selector("#viewQuiz:not(.hidden)")
+    kept = p.locator("#hudScore").inner_text()
+    answer_all(p, wrong=2)
+    p.wait_for_timeout(3200)
+    got = [p.locator(x).inner_text() for x in ("#resultRankText", "#resultGameScore", "#resultMaxCombo", "#resultLevel")]
+    moya = p.locator("#resultMoya .moya").count()
+    p.click("#resultHomeBtn")
+    p.wait_for_timeout(200)
+    home = p.locator("#playerMoya").inner_text()
+    p.get_by_role("button", name="モヤを晴らす").click()
+    p.wait_for_selector("#viewQuiz:not(.hidden)")
+    n = answer_all(p)
+    # 4問連続 100+120+140+160=520、2問間違い、4問連続 520 → 1040点、経験値 104
+    ok = combo == "4" and score == kept == "520" and got == ["A", "1,040", "4", "1 → 2"] and moya == 2 and "2 体" in home and n == 2
+    return ok and p.locator("#resultRankText").inner_text() == "S", f"{combo}コンボ {score}点→{kept} {got} モヤ{moya} {home}"
+
+
+def t_calm(p):
+    """演出を「出さない」にすると、何も描かないか。"""
+    p.click("#openPrefsBtn")
+    p.select_option("#effectsSelect", "calm")
+    p.click("#prefsCloseBtn")
+    begin(p)
+    answer_all(p, stop=1)
+    p.locator("#choicesList .choice-btn").first.click()
+    n = p.locator(".fx-canvas").count()
+    return n == 0 and p.locator("body.is-lively").count() == 0, f"演出の要素 {n}"
+
+
+def t_focus(p):
+    """出題中の演出が空の中だけに収まり、0.7秒後には終わり、動き続けるものがないか。"""
+    begin(p)
+    answer_key = """() => new Promise(a => { const r = indexedDB.open('CsvQuizAppDB'); r.onsuccess = () => {
+      const q = r.result.transaction('kv').objectStore('kv').get('state'); q.onsuccess = () => a(q.result.activeSession.questions[0].answer); }; })"""
+    p.keyboard.press(str(p.evaluate(answer_key)))
+    p.wait_for_timeout(120)
+    outside = p.evaluate("""() => { const c = document.querySelector('.fx-canvas'), s = document.querySelector('#stage').getBoundingClientRect(), k = c.width / innerWidth;
+      const y = Math.ceil((s.bottom + 2) * k), d = c.getContext('2d').getImageData(0, y, c.width, c.height - y).data; return d.some(v => v !== 0); }""")
+    p.wait_for_timeout(600)
+    left = p.evaluate("[QuizFx.running, document.getAnimations().filter(a => a.playState === 'running' && a.effect.getTiming().iterations === Infinity).length]")
+    return outside is False and left == [False, 0], f"空の外に描いた={outside}、残り {left}"
+
+
+def t_cleanup(p):
+    """全問正解のお祝いが、2秒台までに終わるか。"""
+    begin(p)
+    answer_all(p)
+    p.wait_for_timeout(2600)
+    left = p.evaluate("[QuizFx.running, QuizFx.items.length]")
+    return left == [False, 0], str(left)
+
+
+def t_demo(p):
+    """紹介ページの体験: 間違えるとモヤが育ち、正解すると晴れるか。"""
+    p.goto(URL.replace("app.html", "index.html"))
+    p.get_by_role("button", name="144時間").click()
+    grown = p.locator("#demo .is-grown").count() == 1
+    p.get_by_role("button", name="168時間").click()
+    p.wait_for_timeout(200)
+    return grown and p.locator("#demo .is-gone").count() == 1, p.locator(".demo__message").inner_text()
 
 
 def t_merge(p):
@@ -417,6 +524,8 @@ def t_csv_bom(p):
     return f.read_bytes()[:3] == b"\xef\xbb\xbf", f"BOM の有無(ないと Excel で文字化けしやすい): {f.read_bytes()[:3]!r}"
 
 
+# 音の設定をまだ選んでいない、初めての人として動かす項目
+FIRST_VISIT = {"t_title_sound", "t_title_silent", "t_demo"}
 TESTS = [v for k, v in list(globals().items()) if k.startswith("t_")]
 
 
@@ -441,6 +550,8 @@ def run(playwright, name):
     base = URL.rsplit("/", 1)[0]
     for test in TESTS:
         context = browser.new_context(viewport={"width": 390, "height": 760}, accept_downloads=True)
+        if test.__name__ not in FIRST_VISIT:
+            context.add_init_script("if (!localStorage.csv_quiz_prefs_v1) localStorage.csv_quiz_prefs_v1 = JSON.stringify({ sound: false, effects: 'full' })")
         page = context.new_page()
         page.set_default_timeout(6000)
         errors, external = [], []

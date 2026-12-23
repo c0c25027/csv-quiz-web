@@ -4,6 +4,10 @@
 
   const Core = window.QuizCore;
   const Samples = window.QuizSamples;
+  const Game = window.GameCore;
+  const Prefs = window.QuizPrefs;
+  const Sound = window.QuizSound;
+  const Fx = window.QuizFx;
 
   /* ========================================================================
      1. ブラウザ保存レイヤー（IndexedDB → localStorage → メモリ）
@@ -21,7 +25,8 @@
       history: [],
       askedCycle: {},
       activeSession: null,
-      nextHistoryId: 1
+      nextHistoryId: 1,
+      xp: 0
     },
 
     async init() {
@@ -75,7 +80,8 @@
         history,
         askedCycle: saved.askedCycle && typeof saved.askedCycle === 'object' ? saved.askedCycle : {},
         activeSession: saved.activeSession || null,
-        nextHistoryId: Math.max(Number(saved.nextHistoryId) || 1, Math.floor(maxId) + 1)
+        nextHistoryId: Math.max(Number(saved.nextHistoryId) || 1, Math.floor(maxId) + 1),
+        xp: Math.max(0, Math.floor(Number(saved.xp) || 0))
       };
     },
 
@@ -151,6 +157,8 @@
     $('viewSetup').classList.toggle('hidden', name !== 'setup');
     $('viewQuiz').classList.toggle('hidden', name !== 'quiz');
     $('viewResult').classList.toggle('hidden', name !== 'result');
+    document.body.classList.toggle('is-playing', name === 'quiz');
+    Sound.setScene({ home: 'home', setup: 'home', quiz: 'quiz', result: null }[name]);
     window.scrollTo({ top: 0, behavior: 'instant' });
   }
 
@@ -216,7 +224,7 @@
     return `${mm}/${dd} ${hh}:${mi}`;
   }
 
-  const MODAL_IDS = ['dialogModal', 'mergeModal', 'backupModal'];
+  const MODAL_IDS = ['dialogModal', 'mergeModal', 'backupModal', 'prefsModal', 'titleModal'];
   let modalOpener = null;
 
   /**
@@ -311,6 +319,28 @@
   /* ========================================================================
      3. 各画面の描画
      ======================================================================== */
+  /** レベルと、残っているモヤ(最近間違えた問題)の数を表示します。 */
+  function renderPlayer() {
+    const { level, current, need } = Game.levelOf(Storage.state.xp);
+    const moya = Storage.state.sets.reduce(
+      (sum, s) => sum + Core.computeSetStats(s, Storage.state.history, Storage.state.askedCycle).wrong, 0);
+    $('playerLevel').textContent = String(level);
+    $('playerMoya').textContent = moya > 0
+      ? `モヤが ${moya} 体残っています（最近間違えた問題）`
+      : 'モヤは残っていません';
+    $('playerBar').style.width = `${(current / need) * 100}%`;
+    $('playerXp').textContent = `次のレベルまで あと ${need - current}（1問正解で 10 以上たまります）`;
+  }
+
+  /**
+   * モヤを並べた要素を作ります。多いときは8体までにします。
+   * @param {number} count モヤの数
+   * @returns {string} HTML の文字列
+   */
+  function moyaRow(count) {
+    return Array.from({ length: Math.min(count, 8) }, (_, i) => Fx.moyaSvg(i)).join('');
+  }
+
   function renderHome() {
     const sess = Storage.state.activeSession;
     const banner = $('resumeBanner');
@@ -331,6 +361,7 @@
     }
 
     const sets = Storage.state.sets;
+    renderPlayer();
     $('setCountLabel').textContent = `${sets.length} 件`;
     const listEl = $('setList');
     listEl.innerHTML = '';
@@ -416,7 +447,23 @@
       delBtn.addEventListener('click', () => handleDeleteSet(s.id));
 
       actions.append(renameBtn, dlBtn, delBtn);
-      item.append(top, meta, track, actions);
+      item.append(top, meta, track);
+      if (st.wrong > 0) {
+        const row = document.createElement('div');
+        row.className = 'cluster set-item__moya';
+        const icons = document.createElement('div');
+        icons.className = 'moya-row';
+        icons.innerHTML = moyaRow(Math.min(st.wrong, 5)); // 決まった絵だけを入れます(利用者の文字は入りません)
+        const clearBtn = document.createElement('button');
+        clearBtn.type = 'button';
+        clearBtn.className = 'btn';
+        clearBtn.dataset.quiet = '';
+        clearBtn.textContent = `モヤを晴らす（${st.wrong}問）`;
+        clearBtn.addEventListener('click', () => startMoyaQuiz(s.id));
+        row.append(icons, clearBtn);
+        item.append(row);
+      }
+      item.append(actions);
       listEl.appendChild(item);
     }
   }
@@ -459,6 +506,52 @@
       const isSelected = Number(btn.dataset.count) === selectedCount;
       btn.setAttribute('aria-pressed', String(isSelected));
     });
+  }
+
+  /**
+   * 一覧から直接、最近間違えた問題だけの出題を始めます。出題数の選択は変えません。
+   * @param {string} setId 問題セットの id
+   */
+  async function startMoyaQuiz(setId) {
+    const before = selectedCount;
+    selectedSetId = setId;
+    selectedCount = -2;
+    await startNewQuiz();
+    selectedCount = before;
+  }
+
+  /** 出題画面を開くときの音です。すぐに読み始められるように、画面の演出は付けません。 */
+  function playOpening() {
+    Sound.play('start');
+  }
+
+  /**
+   * 出題画面の空・コンボ・得点を、今の状態に合わせます。
+   */
+  function renderStage() {
+    const sess = currentSession;
+    $('stage').style.setProperty('--clear', String(sess.correctCount / sess.questions.length));
+    $('hudCombo').firstElementChild.textContent = String(sess.combo || 0);
+    $('hudCombo').classList.toggle('is-hot', (sess.combo || 0) >= 3);
+    $('hudScore').textContent = (sess.score || 0).toLocaleString('ja-JP');
+  }
+
+  /**
+   * 正誤に合わせて、短い音と演出を出します。
+   * 学習の邪魔にならないように、上の空の中だけに出し、0.5秒以内で終えます。操作は待たせません。
+   * @param {boolean} isCorrect 正解なら true
+   */
+  function playAnswer(isCorrect) {
+    const moya = $('stageMoya');
+    renderStage();
+    Sound.play(isCorrect ? 'correct' : 'wrong');
+    if (isCorrect) {
+      Fx.clearMoya($('stage'), moya);
+      moya.classList.add('is-gone');
+    } else {
+      Fx.once(moya, 'fx-shake');
+      moya.classList.add('is-grown');
+    }
   }
 
   async function startNewQuiz() {
@@ -514,6 +607,7 @@
 
     renderQuestion();
     goView('quiz');
+    playOpening();
   }
 
   /**
@@ -540,6 +634,7 @@
     }
     resumeSession();
     goView('quiz');
+    playOpening();
   }
 
   function renderQuestion() {
@@ -570,6 +665,11 @@
     }
 
     $('questionText').textContent = q.quiz;
+
+    const moya = $('stageMoya');
+    moya.className = 'sky__moya';
+    moya.innerHTML = Fx.moyaSvg(Math.abs(q.index));
+    renderStage();
 
     const list = $('choicesList');
     list.innerHTML = '';
@@ -614,6 +714,11 @@
     } else {
       sess.wrongIndices.push(sess.currentIdx);
     }
+    const keeper = new Game.ScoreKeeper(sess);
+    const gained = keeper.answer(isCorrect);
+    Object.assign(sess, { score: keeper.score, combo: keeper.combo, maxCombo: keeper.maxCombo });
+    sess.startXp = sess.startXp ?? Storage.state.xp;
+    Storage.state.xp += gained / 10;
 
     sess.answersLog.push({
       quiz: q.quiz,
@@ -665,6 +770,7 @@
     nextBtn.classList.remove('hidden');
     nextBtn.focus({ preventScroll: true });
     nextBtn.scrollIntoView({ block: 'nearest' });
+    playAnswer(isCorrect); // 画面を送った後の位置で出します
 
     const nextIdx = sess.currentIdx + 1;
     if (nextIdx < sess.questions.length) {
@@ -701,12 +807,14 @@
     if (sess.currentIdx < sess.questions.length) {
       renderQuestion();
       window.scrollTo({ top: 0, behavior: 'instant' });
+      Sound.play('tap');
       $('questionText').focus({ preventScroll: true });
     } else {
       lastFinishedSession = sess;
       currentSession = null;
-      renderResult();
+      sess.endXp = Storage.state.xp;
       goView('result', true);
+      renderResult(true);
     }
   }
 
@@ -723,7 +831,41 @@
     showToast('進み具合を保存しました。一覧から続きを解けます。');
   }
 
-  function renderResult() {
+  /**
+   * 結果の画面の、ランク・得点・残ったモヤを表示します。
+   * @param {boolean} celebrate true なら、音と演出を付けます(「戻る」で開き直したときは付けません)
+   */
+  function renderGameResult(celebrate) {
+    const sess = lastFinishedSession;
+    const total = sess.questions.length;
+    const left = sess.wrongIndices.length;
+    const rank = Game.rankOf(sess.correctCount, total);
+    const before = Game.levelOf(sess.startXp ?? Storage.state.xp).level;
+    const after = Game.levelOf(sess.endXp ?? Storage.state.xp).level;
+
+    $('resultSky').style.setProperty('--clear', String(sess.correctCount / total));
+    $('resultRank').textContent = rank;
+    $('resultRank').className = `rank rank--${rank}`;
+    $('resultRankText').textContent = rank;
+    $('resultMoya').innerHTML = moyaRow(left);
+    $('resultMessage').textContent = left === 0 ? '快晴です！ モヤをぜんぶ晴らしました。' : `モヤが ${left} 体残っています。今のうちに晴らしましょう。`;
+    $('resultMaxCombo').textContent = String(sess.maxCombo || 0);
+    $('resultLevel').textContent = after > before ? `${before} → ${after}` : String(after);
+    $('resultGameScore').textContent = (sess.score || 0).toLocaleString('ja-JP');
+    if (!celebrate) return;
+
+    // お祝いは、この画面だけで、2秒以内に終えます
+    Fx.countUp($('resultGameScore'), sess.score || 0);
+    Fx.once($('resultRank'), 'fx-stamp');
+    Sound.play(left === 0 ? 'clear' : 'finish');
+    if (left === 0) Fx.celebrate($('resultRank'));
+  }
+
+  /**
+   * 結果の画面を表示します。
+   * @param {boolean} celebrate true なら、音と演出を付けます
+   */
+  function renderResult(celebrate = false) {
     const sess = lastFinishedSession;
     if (!sess) return;
     const total = sess.questions.length;
@@ -743,6 +885,7 @@
 
     $('filterWrongOnly').checked = false;
     renderReviewList();
+    renderGameResult(celebrate);
   }
 
   function renderReviewList() {
@@ -808,6 +951,7 @@
     await Storage.save();
     renderQuestion();
     goView('quiz', true);
+    playOpening();
   }
 
   /* ========================================================================
@@ -1094,7 +1238,7 @@
 
     currentSession = null;
     lastFinishedSession = null;
-    Storage.state = { sets: [], history: [], askedCycle: {}, activeSession: null, nextHistoryId: 1 };
+    Storage.state = { sets: [], history: [], askedCycle: {}, activeSession: null, nextHistoryId: 1, xp: 0 };
     await Storage.save();
     goHome();
     showToast('全データを初期化しました。');
@@ -1103,6 +1247,38 @@
   /* ========================================================================
      5. イベント登録と初期化
      ======================================================================== */
+  /** 設定に合わせて、派手な動きを付けるか決めます。 */
+  function applyLiveliness() {
+    document.body.classList.toggle('is-lively', Prefs.lively);
+  }
+
+  /** 音と演出の設定を開きます。 */
+  function openPrefs() {
+    $('bgmRange').value = Prefs.values.bgm;
+    $('seRange').value = Prefs.values.se;
+    $('effectsSelect').value = Prefs.values.effects;
+    openModal('prefsModal', $('bgmRange'));
+  }
+
+  /** 音を出してよいかをまだ選んでいない人に、最初の画面を出します。 */
+  function openTitle() {
+    if (Prefs.chosen) return;
+    $('titleMoya').innerHTML = moyaRow(3);
+    openModal('titleModal', $('startWithSoundBtn'));
+  }
+
+  /**
+   * 最初の画面を閉じて、選んだ設定を残します。
+   * @param {boolean} sound 音を出すなら true
+   */
+  function closeTitle(sound) {
+    Prefs.set({ sound });
+    Sound.unlock();
+    Sound.updateToggles();
+    Sound.play('start');
+    closeModal('titleModal');
+  }
+
   function bindEvents() {
     const dz = $('dropzone');
     const fileInput = $('csvFileInput');
@@ -1172,6 +1348,10 @@
           closeModal('mergeModal');
         } else if ($('backupModal').classList.contains('open')) {
           closeModal('backupModal');
+        } else if ($('prefsModal').classList.contains('open')) {
+          closeModal('prefsModal');
+        } else if ($('titleModal').classList.contains('open')) {
+          closeTitle(false);
         }
         return;
       }
@@ -1227,6 +1407,26 @@
     $('backupModal').addEventListener('click', e => {
       if (e.target === $('backupModal')) closeModal('backupModal');
     });
+    $('openPrefsBtn').addEventListener('click', openPrefs);
+    $('prefsCloseBtn').addEventListener('click', () => closeModal('prefsModal'));
+    $('prefsModal').addEventListener('click', e => {
+      if (e.target === $('prefsModal')) closeModal('prefsModal');
+    });
+    $('bgmRange').addEventListener('input', e => {
+      Prefs.set({ bgm: Number(e.target.value) });
+      Sound.applyVolume();
+    });
+    $('seRange').addEventListener('change', e => {
+      Prefs.set({ se: Number(e.target.value) });
+      Sound.applyVolume();
+      Sound.play('correct');
+    });
+    $('effectsSelect').addEventListener('change', e => {
+      Prefs.set({ effects: e.target.value });
+      applyLiveliness();
+    });
+    $('startWithSoundBtn').addEventListener('click', () => closeTitle(true));
+    $('startSilentBtn').addEventListener('click', () => closeTitle(false));
     $('exportJsonBtn').addEventListener('click', exportBackupJson);
     $('importJsonBtn').addEventListener('click', () => $('importJsonInput').click());
     $('importJsonInput').addEventListener('change', e => {
@@ -1261,6 +1461,8 @@
     history.replaceState({ view: 'home', depth: (history.state && history.state.depth) || 0 }, '');
     renderHome();
     switchView('home');
+    applyLiveliness();
+    openTitle();
   }
 
   window.CsvQuizApp = { initApp, showToast };

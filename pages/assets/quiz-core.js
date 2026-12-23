@@ -299,7 +299,8 @@
       askedCycle: Object.fromEntries(
         Object.entries(cycle).filter(([id, list]) => ids.has(id) && Array.isArray(list))),
       activeSession: isValidSession(st.activeSession) && ids.has(st.activeSession.setId) ? st.activeSession : null,
-      nextHistoryId: Number(st.nextHistoryId) || 1
+      nextHistoryId: Number(st.nextHistoryId) || 1,
+      xp: Math.max(0, Math.floor(Number(st.xp) || 0))
     };
   }
 

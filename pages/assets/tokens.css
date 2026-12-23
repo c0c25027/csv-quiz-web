@@ -19,6 +19,17 @@
   --color-focus: #1D6F78;
   --color-danger: #C62828;
   --color-success: #1E6E3A;
+  /* 演出とキャラクターだけに使う色です。文字と、部品の枠には使いません */
+  --fx-sun: #FFC93C;
+  --fx-coral: #F27A5E;
+  --fx-sky: #7CCBEE;
+  --fx-sky-deep: #3FA7D6;
+  --fx-leaf: #58B88A;
+  --fx-leaf-light: #8FD3A8;
+  --fx-gloom: #B4C1C8;
+  --fx-moya: #93A1AB;
+  --fx-moya-line: #4E5D66;
+  --font-game: ui-rounded, "Hiragino Maru Gothic ProN", "BIZ UDPGothic", var(--font-ui);
   --font-ui: "Noto Sans JP", "Hiragino Sans", "Yu Gothic UI", "Meiryo", system-ui, sans-serif;
   --font-mono: ui-monospace, "SFMono-Regular", "Consolas", "Noto Sans Mono", monospace;
   --font-display: "Noto Serif JP", "Hiragino Mincho ProN", "Yu Mincho", serif;
