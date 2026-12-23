@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>クイズアプリ — CSV Quiz Web</title>
+  <meta name="description" content="CSV の問題を読み込んで解き、間違えた問題だけを解き直せるクイズアプリです。問題も成績も、お使いの端末の中だけに保存します。">
+  <link rel="icon" href="./assets/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./assets/tokens.css">
+  <link rel="stylesheet" href="./assets/base.css">
+  <link rel="stylesheet" href="./assets/components.css">
+  <link rel="stylesheet" href="./assets/app.css">
+</head>
+<body>
+  <div class="page-shell" id="appShell">
+    <a class="skip-link" href="#main-content">本文へ移動</a>
+
+    <header class="site-header">
+      <div class="container site-header__inner">
+        <div class="brand-group">
+          <a class="brand-link" href="./index.html">CSV Quiz Web</a>
+          <span class="badge" id="storageBadge">確認中</span>
+        </div>
+        <div class="header-controls">
+          <nav class="nav-tabs" aria-label="主要ページ">
+            <a class="nav-tab" href="./index.html">使い方・問題の作り方</a>
+            <a class="nav-tab" href="./app.html" aria-current="page">クイズアプリ</a>
+          </nav>
+          <button type="button" class="btn btn--sm" id="openMergeBtn">セットを統合する</button>
+          <button type="button" class="btn btn--sm" id="openBackupBtn">バックアップを開く</button>
+        </div>
+      </div>
+    </header>
+
+    <main id="main-content" class="app-main">
+      <div class="container app-narrow">
+        <h1 class="visually-hidden">CSV クイズ演習アプリ</h1>
+
+        <!-- 1. ホーム画面 -->
+        <section id="viewHome" aria-labelledby="home-heading">
+          <h2 id="home-heading" class="visually-hidden">問題セット管理</h2>
+
+          <div id="resumeBanner" class="notice notice--warn hidden" style="margin-bottom: var(--space-4);">
+            <div class="section-bar" style="margin-bottom: 0;">
+              <div>
+                <p class="notice__title" id="resumeTitle">前回の演習が中断されています</p>
+                <p id="resumeDesc"></p>
+              </div>
+              <div class="cluster">
+                <button type="button" class="btn btn--primary btn--sm" id="resumeStartBtn">続きから再開する</button>
+                <button type="button" class="btn btn--sm" id="resumeDiscardBtn">破棄する</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="card" style="margin-bottom: var(--space-4);">
+            <div class="section-bar">
+              <h3>登録済みの問題セット</h3>
+              <span class="text-sm text-muted" id="setCountLabel">0 件</span>
+            </div>
+            <div class="set-list" id="setList"></div>
+          </div>
+
+          <div class="card">
+            <div class="section-bar">
+              <h3>CSV を読み込む</h3>
+              <button type="button" class="btn btn--sm" id="downloadSampleBtn">サンプル CSV を保存する</button>
+            </div>
+            <div class="dropzone" id="dropzone" role="button" tabindex="0" aria-label="CSV ファイルを選ぶ">
+              <p class="dropzone__title">CSV ファイルを選ぶ（ここへのドラッグ＆ドロップもできます）</p>
+              <p class="dropzone__hint">1行目の列名: <code>index,group,quiz,answer,instruction,1,2,3,...</code></p>
+              <input type="file" id="csvFileInput" accept=".csv,text/csv" class="hidden">
+            </div>
+            <div class="upload-footer">
+              <span class="text-sm text-muted">CSV がないときは、AI で作るか、サンプル問題で試せます。</span>
+              <div class="cluster">
+                <a class="btn btn--sm" href="./index.html#csv-prompt">AI で CSV を作る</a>
+                <button type="button" class="btn btn--sm" id="loadSampleBtn">サンプル問題（10問）を追加する</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. 出題設定画面 -->
+        <section id="viewSetup" class="hidden" aria-labelledby="setupSetName">
+          <div style="margin-bottom: var(--space-3);">
+            <button type="button" class="btn btn--sm" id="setupBackBtn">問題セット一覧へ戻る</button>
+          </div>
+          <div class="card">
+            <div class="section-bar">
+              <h2 id="setupSetName">問題セット名</h2>
+              <button type="button" class="btn btn--danger btn--sm" id="setupResetBtn">成績をリセットする</button>
+            </div>
+
+            <div class="stats-grid">
+              <div class="stat-box">
+                <div class="stat-box__val" id="statCorrectRate">-</div>
+                <div class="stat-box__label">正答率（<span id="statCorrectSub">0/0</span>）</div>
+              </div>
+              <div class="stat-box">
+                <div class="stat-box__val" id="statAnswered">0</div>
+                <div class="stat-box__label">回答済み（<span id="statAnsweredSub">0/0問</span>）</div>
+              </div>
+              <div class="stat-box">
+                <div class="stat-box__val stat-box__val--danger" id="statWrong">0</div>
+                <div class="stat-box__label">最近間違えた問題</div>
+              </div>
+            </div>
+
+            <div class="stack" style="gap: var(--space-3);">
+              <p class="field__label">出題する問題</p>
+              <div class="cluster segmented" id="countOptions" role="group" aria-label="出題数の選択">
+                <button type="button" class="btn btn--sm" data-count="5" aria-pressed="false">5 問</button>
+                <button type="button" class="btn btn--sm" data-count="10" aria-pressed="true">10 問</button>
+                <button type="button" class="btn btn--sm" data-count="20" aria-pressed="false">20 問</button>
+                <button type="button" class="btn btn--sm" data-count="-1" aria-pressed="false">全問</button>
+                <button type="button" class="btn btn--sm" data-count="-2" id="countRecentWrongBtn" aria-pressed="false">最近間違えた問題</button>
+              </div>
+              <p class="text-sm text-muted" id="cycleInfoText"></p>
+              <div>
+                <button type="button" class="btn btn--primary" id="startQuizBtn">クイズを始める</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3. 演習画面 -->
+        <section id="viewQuiz" class="hidden" aria-labelledby="quiz-heading">
+          <h2 id="quiz-heading" class="visually-hidden">クイズ演習</h2>
+          <div class="quiz-topbar">
+            <span class="text-sm text-muted" id="quizSetLabel">セット名</span>
+            <div class="cluster">
+              <span class="text-sm" id="quizProgressText">1 / 10</span>
+              <button type="button" class="btn btn--sm" id="abandonQuizBtn">中断して戻る</button>
+            </div>
+          </div>
+          <div class="progress-track" style="margin-bottom: var(--space-4);" aria-hidden="true">
+            <div class="progress-fill" id="quizProgressBar"></div>
+          </div>
+
+          <div class="card">
+            <div class="cluster" style="margin-bottom: var(--space-3);">
+              <span class="badge badge--accent hidden" id="quizModeBadge"></span>
+              <span class="badge hidden" id="quizGroupBadge"></span>
+            </div>
+            <p class="question-text" id="questionText" tabindex="-1"></p>
+            <div class="choices-list" id="choicesList" role="group" aria-label="選択肢"></div>
+
+            <div class="notice hidden" id="feedbackBox" style="margin-top: var(--space-4);" aria-live="polite">
+              <p class="notice__title" id="feedbackHeading"></p>
+              <p id="feedbackCorrectAnswer"></p>
+              <p id="feedbackInstruction"></p>
+            </div>
+
+            <div class="feedback-actions">
+              <button type="button" class="btn btn--primary hidden" id="nextQuestionBtn">次の問題へ進む</button>
+            </div>
+            <p class="kbd-hint">キーボードでは、数字キー（10番目は 0）で答え、Enter で次へ進めます。</p>
+          </div>
+        </section>
+
+        <!-- 4. 結果・復習画面 -->
+        <section id="viewResult" class="hidden" aria-labelledby="result-heading">
+          <h2 id="result-heading" class="visually-hidden">演習結果と復習</h2>
+          <div class="card" style="margin-bottom: var(--space-4);">
+            <div class="score-hero">
+              <p class="text-sm text-muted" id="resultSetLabel"></p>
+              <div class="score-hero__big" id="resultScoreText">0 / 0 問正解</div>
+              <div class="score-hero__sub" id="resultRateText">正答率 0%</div>
+              <div class="cluster" style="justify-content: center;">
+                <button type="button" class="btn btn--primary hidden" id="retryWrongBtn">間違えた問題に再挑戦する</button>
+                <button type="button" class="btn" id="playAgainBtn">続けて演習する</button>
+                <button type="button" class="btn" id="resultHomeBtn">ホームへ戻る</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="section-bar">
+              <h3>回答の振り返り</h3>
+              <label class="text-sm" style="display: inline-flex; align-items: center; gap: var(--space-2); cursor: pointer;">
+                <input type="checkbox" id="filterWrongOnly">
+                <span>不正解のみ表示する</span>
+              </label>
+            </div>
+            <div id="reviewList"></div>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container site-footer__inner">
+        <span>問題と成績は、お使いの端末のブラウザの中だけに保存します。</span>
+        <div class="cluster">
+          <a href="./index.html">使い方・問題の作り方</a>
+          <a href="https://gemini.google.com/" target="_blank" rel="noopener noreferrer">Gemini（外部サイト）</a>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- 問題セット統合モーダル -->
+  <div class="modal-backdrop" id="mergeModal" role="dialog" aria-modal="true" aria-labelledby="mergeModalTitle">
+    <div class="modal">
+      <h3 id="mergeModalTitle">問題セットを統合する</h3>
+      <p>2つの問題セットを合わせて、新しい問題セットを作ります。元のセットは残ります。</p>
+      <div class="stack" style="gap: var(--space-3); margin-bottom: var(--space-4);">
+        <div class="field">
+          <label class="field__label" for="mergeSrc1">問題セット 1</label>
+          <select class="select" id="mergeSrc1"></select>
+        </div>
+        <div class="field">
+          <label class="field__label" for="mergeSrc2">問題セット 2</label>
+          <select class="select" id="mergeSrc2"></select>
+        </div>
+        <div class="field">
+          <label class="field__label" for="mergeNewName">統合後のセット名</label>
+          <input class="input" type="text" id="mergeNewName" placeholder="例: 総合復習セット">
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn" id="mergeCancelBtn">キャンセルする</button>
+        <button type="button" class="btn btn--primary" id="mergeConfirmBtn">統合して保存する</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- バックアップ・初期化モーダル -->
+  <div class="modal-backdrop" id="backupModal" role="dialog" aria-modal="true" aria-labelledby="backupModalTitle">
+    <div class="modal">
+      <h3 id="backupModalTitle">バックアップとデータの管理</h3>
+      <p>問題と成績は、このブラウザの中だけにあります。ブラウザのデータを消すと失われるため、残したいときは書き出してください。ほかの端末に移すときにも使えます。</p>
+      <div class="stack" style="gap: var(--space-2); margin-bottom: var(--space-4);">
+        <button type="button" class="btn" id="exportJsonBtn">バックアップを書き出す</button>
+        <button type="button" class="btn" id="importJsonBtn">バックアップから復元する</button>
+        <input type="file" id="importJsonInput" accept=".json,application/json" class="hidden">
+        <button type="button" class="btn btn--danger" id="clearAllDataBtn">全データを初期化する</button>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn" id="backupCloseBtn">閉じる</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 汎用確認・入力ダイアログ（DOM末尾・最前面 z-index: 150） -->
+  <div class="modal-backdrop" id="dialogModal" role="dialog" aria-modal="true" aria-labelledby="dialogTitle">
+    <div class="modal">
+      <h3 id="dialogTitle">確認</h3>
+      <p id="dialogMessage"></p>
+      <div class="field hidden" id="dialogInputWrap" style="margin-bottom: var(--space-4);">
+        <label class="field__label" id="dialogInputLabel" for="dialogInput">入力</label>
+        <input class="input" type="text" id="dialogInput" autocomplete="off">
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn" id="dialogCancelBtn">キャンセルする</button>
+        <button type="button" class="btn btn--primary" id="dialogConfirmBtn">実行する</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- トースト通知 -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="./assets/quiz-core.js"></script>
+  <script src="./assets/samples.js"></script>
+  <script src="./assets/app.js"></script>
+</body>
+</html>

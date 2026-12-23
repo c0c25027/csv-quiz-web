@@ -1,0 +1,537 @@
+{
+  "$description": "デザイントークン(値の正本)。色を変えるときは、pages/assets/tokens.css も同じ値に直します。",
+  "color": {
+    "light": {
+      "bg": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.9569,
+            0.9686,
+            0.9725
+          ],
+          "hex": "#F4F7F8"
+        },
+        "$description": "ページの背景"
+      },
+      "surface": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "hex": "#FFFFFF"
+        },
+        "$description": "パネル・カードの面"
+      },
+      "raised": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.902,
+            0.9569,
+            0.9804
+          ],
+          "hex": "#E6F4FA"
+        },
+        "$description": "入力欄・ボタンの面(一段持ち上がった面)"
+      },
+      "line": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.7843,
+            0.8627,
+            0.8863
+          ],
+          "hex": "#C8DCE2"
+        },
+        "$description": "区切り線・装飾の線(区別に使わない)"
+      },
+      "line-strong": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.3569,
+            0.5176,
+            0.5569
+          ],
+          "hex": "#5B848E"
+        },
+        "$description": "入力欄・ボタンの枠(部品の見分けに使う。隣の色と 3:1 以上)"
+      },
+      "text": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.2,
+            0.2,
+            0.2
+          ],
+          "hex": "#333333"
+        },
+        "$description": "本文の文字"
+      },
+      "text-muted": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.3333,
+            0.3333,
+            0.3333
+          ],
+          "hex": "#555555"
+        },
+        "$description": "補助の文字(注記・ラベル)"
+      },
+      "accent": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.3098,
+            0.4549,
+            0.4784
+          ],
+          "hex": "#4F747A"
+        },
+        "$description": "主な操作の塗り(主ボタン・現在地)"
+      },
+      "accent-edge": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.2196,
+            0.3333,
+            0.3529
+          ],
+          "hex": "#38555A"
+        },
+        "$description": "accent の面の縁取り(背景と 3:1 以上にして、面の形を見分けられるようにします)"
+      },
+      "on-accent": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "hex": "#FFFFFF"
+        },
+        "$description": "accent の上の文字"
+      },
+      "accent-text": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.2314,
+            0.3569,
+            0.3804
+          ],
+          "hex": "#3B5B61"
+        },
+        "$description": "accent 系の文字(リンク・強調の文字)"
+      },
+      "focus": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.1137,
+            0.4353,
+            0.4706
+          ],
+          "hex": "#1D6F78"
+        },
+        "$description": "キーボードのフォーカスの枠と、選択中の状態"
+      },
+      "danger": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.7765,
+            0.1569,
+            0.1569
+          ],
+          "hex": "#C62828"
+        },
+        "$description": "削除・エラー(文字と枠)"
+      },
+      "success": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.1176,
+            0.4314,
+            0.2275
+          ],
+          "hex": "#1E6E3A"
+        },
+        "$description": "完了・成功(文字と枠)"
+      }
+    }
+  },
+  "font": {
+    "family": {
+      "ui": {
+        "$type": "fontFamily",
+        "$value": [
+          "Noto Sans JP",
+          "Hiragino Sans",
+          "Yu Gothic UI",
+          "Meiryo",
+          "system-ui",
+          "sans-serif"
+        ],
+        "$description": "画面の文字。外部から読み込まず、端末にある書体を使います。"
+      },
+      "mono": {
+        "$type": "fontFamily",
+        "$value": [
+          "ui-monospace",
+          "SFMono-Regular",
+          "Consolas",
+          "Noto Sans Mono",
+          "monospace"
+        ],
+        "$description": "数字・コード・小さなラベル(タグ・キーボード操作)。"
+      },
+      "display": {
+        "$type": "fontFamily",
+        "$value": [
+          "Noto Serif JP",
+          "Hiragino Mincho ProN",
+          "Yu Mincho",
+          "serif"
+        ],
+        "$description": "ロゴ・表紙の大見出しだけ。本文には使いません。"
+      }
+    },
+    "weight": {
+      "regular": {
+        "$type": "fontWeight",
+        "$value": 400
+      },
+      "medium": {
+        "$type": "fontWeight",
+        "$value": 500
+      },
+      "bold": {
+        "$type": "fontWeight",
+        "$value": 700
+      }
+    },
+    "size": {
+      "xs": {
+        "$type": "dimension",
+        "$value": {
+          "value": 0.875,
+          "unit": "rem"
+        },
+        "$description": "14px。最小。タグ・注記・密な道具の画面のラベルだけ"
+      },
+      "sm": {
+        "$type": "dimension",
+        "$value": {
+          "value": 0.9375,
+          "unit": "rem"
+        },
+        "$description": "15px。道具の画面の本文"
+      },
+      "md": {
+        "$type": "dimension",
+        "$value": {
+          "value": 1,
+          "unit": "rem"
+        },
+        "$description": "16px。読み物の本文の標準"
+      },
+      "lg": {
+        "$type": "dimension",
+        "$value": {
+          "value": 1.125,
+          "unit": "rem"
+        },
+        "$description": "18px。リード文"
+      },
+      "xl": {
+        "$type": "dimension",
+        "$value": {
+          "value": 1.25,
+          "unit": "rem"
+        },
+        "$description": "20px。小見出し"
+      },
+      "2xl": {
+        "$type": "dimension",
+        "$value": {
+          "value": 1.5,
+          "unit": "rem"
+        },
+        "$description": "24px。中見出し"
+      },
+      "3xl": {
+        "$type": "dimension",
+        "$value": {
+          "value": 1.875,
+          "unit": "rem"
+        },
+        "$description": "30px。大見出し"
+      },
+      "4xl": {
+        "$type": "dimension",
+        "$value": {
+          "value": 2.5,
+          "unit": "rem"
+        },
+        "$description": "40px。ページの見出し"
+      },
+      "5xl": {
+        "$type": "dimension",
+        "$value": {
+          "value": 3.5,
+          "unit": "rem"
+        },
+        "$description": "56px。表紙・ヒーローの見出し(狭い画面では 4xl)"
+      }
+    },
+    "line-height": {
+      "tight": {
+        "$type": "number",
+        "$value": 1.3,
+        "$description": "見出し"
+      },
+      "ui": {
+        "$type": "number",
+        "$value": 1.5,
+        "$description": "道具の画面・ラベル(WCAG 1.4.12 の 1.5 倍)"
+      },
+      "body": {
+        "$type": "number",
+        "$value": 1.8,
+        "$description": "日本語の読み物の本文"
+      }
+    }
+  },
+  "space": {
+    "1": {
+      "$type": "dimension",
+      "$value": {
+        "value": 4,
+        "unit": "px"
+      }
+    },
+    "2": {
+      "$type": "dimension",
+      "$value": {
+        "value": 8,
+        "unit": "px"
+      }
+    },
+    "3": {
+      "$type": "dimension",
+      "$value": {
+        "value": 12,
+        "unit": "px"
+      }
+    },
+    "4": {
+      "$type": "dimension",
+      "$value": {
+        "value": 16,
+        "unit": "px"
+      }
+    },
+    "5": {
+      "$type": "dimension",
+      "$value": {
+        "value": 24,
+        "unit": "px"
+      }
+    },
+    "6": {
+      "$type": "dimension",
+      "$value": {
+        "value": 32,
+        "unit": "px"
+      }
+    },
+    "7": {
+      "$type": "dimension",
+      "$value": {
+        "value": 48,
+        "unit": "px"
+      }
+    },
+    "8": {
+      "$type": "dimension",
+      "$value": {
+        "value": 64,
+        "unit": "px"
+      }
+    },
+    "9": {
+      "$type": "dimension",
+      "$value": {
+        "value": 96,
+        "unit": "px"
+      }
+    }
+  },
+  "radius": {
+    "sm": {
+      "$type": "dimension",
+      "$value": {
+        "value": 4,
+        "unit": "px"
+      },
+      "$description": "ボタン・入力欄・タグ"
+    },
+    "md": {
+      "$type": "dimension",
+      "$value": {
+        "value": 8,
+        "unit": "px"
+      },
+      "$description": "カード・パネル・ダイアログ"
+    },
+    "pill": {
+      "$type": "dimension",
+      "$value": {
+        "value": 999,
+        "unit": "px"
+      },
+      "$description": "切り替え・ピル"
+    }
+  },
+  "border": {
+    "width": {
+      "thin": {
+        "$type": "dimension",
+        "$value": {
+          "value": 1,
+          "unit": "px"
+        }
+      },
+      "strong": {
+        "$type": "dimension",
+        "$value": {
+          "value": 2,
+          "unit": "px"
+        },
+        "$description": "選択中・フォーカス・強調"
+      }
+    }
+  },
+  "size": {
+    "target-min": {
+      "$type": "dimension",
+      "$value": {
+        "value": 24,
+        "unit": "px"
+      },
+      "$description": "押せる範囲の最小(WCAG 2.5.8 AA)"
+    },
+    "target": {
+      "$type": "dimension",
+      "$value": {
+        "value": 40,
+        "unit": "px"
+      },
+      "$description": "主な操作の推奨(このデザインシステムの決まり)"
+    },
+    "content-max": {
+      "$type": "dimension",
+      "$value": {
+        "value": 72,
+        "unit": "rem"
+      },
+      "$description": "読み物の最大幅"
+    },
+    "measure": {
+      "$type": "dimension",
+      "$value": {
+        "value": 40,
+        "unit": "rem"
+      },
+      "$description": "本文の1行の最大幅(約 40 字)"
+    }
+  },
+  "motion": {
+    "duration": {
+      "fast": {
+        "$type": "duration",
+        "$value": {
+          "value": 120,
+          "unit": "ms"
+        }
+      },
+      "base": {
+        "$type": "duration",
+        "$value": {
+          "value": 200,
+          "unit": "ms"
+        }
+      },
+      "slow": {
+        "$type": "duration",
+        "$value": {
+          "value": 320,
+          "unit": "ms"
+        }
+      }
+    },
+    "easing": {
+      "standard": {
+        "$type": "cubicBezier",
+        "$value": [
+          0.2,
+          0,
+          0,
+          1
+        ]
+      }
+    }
+  },
+  "breakpoint": {
+    "sm": {
+      "$type": "dimension",
+      "$value": {
+        "value": 640,
+        "unit": "px"
+      },
+      "$description": "スマートフォンの横向き・小さなタブレット"
+    },
+    "md": {
+      "$type": "dimension",
+      "$value": {
+        "value": 960,
+        "unit": "px"
+      },
+      "$description": "タブレット・狭いパソコン"
+    },
+    "lg": {
+      "$type": "dimension",
+      "$value": {
+        "value": 1280,
+        "unit": "px"
+      },
+      "$description": "パソコン"
+    }
+  }
+}

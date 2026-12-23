@@ -1,0 +1,68 @@
+# Issue フォームです。
+name: 不具合の報告
+description: 期待と違う動きや、エラーを報告します。脆弱性は、ここではなく SECURITY.md の手順で報告してください。
+title: "[不具合] "
+labels: ["不具合"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        報告ありがとうございます。パスワード、トークン、個人情報は書かないでください。
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: 起きたこと
+      description: 何が起きたかを書きます。エラーの文言があれば、そのまま書きます。
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: 再現の手順
+      description: 同じことを起こすための手順を、順番に書きます。
+      placeholder: |
+        1. クイズアプリを開く
+        2. CSV を読み込む
+        3. ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: 期待した動き
+      description: 本来はどうなるはずだったかを書きます。
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: 版
+      description: CHANGELOG.md の版を書きます。分からなければ、使った日を書きます。
+      placeholder: "例: 1.0.0"
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: 環境
+      description: 端末、OS、ブラウザなどを書きます。
+      placeholder: "例: iPhone、iOS、Safari"
+    validations:
+      required: false
+  - type: textarea
+    id: logs
+    attributes:
+      label: ログ
+      description: 関係するログを貼り付けます。秘密情報が含まれていないかを確かめてください。
+      render: shell
+    validations:
+      required: false
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: 確認
+      options:
+        - label: 同じ内容の Issue がないことを確かめました
+          required: true
+        - label: パスワード、トークン、個人情報を書いていません
+          required: true

@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CSV Quiz Web — 間違えた問題だけを、くり返し解けるクイズ</title>
+  <meta name="description" content="試験や資格の勉強をしている人のための、無料のクイズ作成・復習サイトです。AI や表計算ソフトで作った問題（CSV）を読み込んで解き、間違えた問題だけを解き直せます。登録は不要です。">
+  <link rel="icon" href="./assets/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./assets/tokens.css">
+  <link rel="stylesheet" href="./assets/base.css">
+  <link rel="stylesheet" href="./assets/components.css">
+  <link rel="stylesheet" href="./assets/app.css">
+</head>
+<body>
+  <div class="page-shell">
+    <a class="skip-link" href="#main-content">本文へ移動</a>
+
+    <header class="site-header">
+      <div class="container site-header__inner">
+        <div class="brand-group">
+          <a class="brand-link" href="./index.html">CSV Quiz Web</a>
+          <span class="badge">登録不要・無料</span>
+        </div>
+        <div class="header-controls">
+          <nav class="nav-tabs" aria-label="主要ページ">
+            <a class="nav-tab" href="./index.html" aria-current="page">使い方・問題の作り方</a>
+            <a class="nav-tab" href="./app.html">クイズアプリ</a>
+          </nav>
+        </div>
+      </div>
+    </header>
+
+    <main id="main-content" class="lp-main">
+      <section class="hero" aria-labelledby="hero-heading">
+        <div class="container hero__inner">
+          <div>
+            <p class="hero__eyebrow">定期試験や資格の勉強をしている人へ</p>
+            <h1 id="hero-heading" class="hero__title">間違えた問題だけを、くり返し解けます。</h1>
+            <p class="hero__lead">
+              ノートを読み返すだけでは、覚えたかどうかが分かりません。覚えたい内容を AI に渡して問題を作り、このサイトに読み込むと、すぐにクイズとして解けます。
+            </p>
+            <div class="cluster">
+              <a class="btn btn--primary" href="./app.html">サンプル問題を解いてみる</a>
+              <a class="btn" href="#csv-prompt">問題の作り方を見る</a>
+            </div>
+            <p class="hero__note">登録は不要です。問題と成績は、お使いの端末の中だけに保存します。</p>
+          </div>
+          <img class="hero__shot" src="./assets/app-screen.png" width="780" height="1490" alt="クイズの画面。4つの選択肢から1つを選んだ直後で、正解と解説、次の問題へ進むボタンが表示されています。">
+        </div>
+      </section>
+
+      <section class="section-block" aria-labelledby="workflow-heading">
+        <div class="container">
+          <h2 id="workflow-heading" class="section-heading">使い方は3ステップです</h2>
+          <ol class="step-list">
+            <li class="step-card">
+              <span class="step-card__num">ステップ 1</span>
+              <h3 class="step-card__title">問題を用意する</h3>
+              <p>AI か表計算ソフトで、問題の表（CSV ファイル）を作ります。AI に渡す文章は、このページからコピーできます。</p>
+            </li>
+            <li class="step-card">
+              <span class="step-card__num">ステップ 2</span>
+              <h3 class="step-card__title">読み込んで解く</h3>
+              <p>ファイルを選ぶと、クイズになります。答えるたびに、正解と解説が出ます。</p>
+            </li>
+            <li class="step-card">
+              <span class="step-card__num">ステップ 3</span>
+              <h3 class="step-card__title">間違いだけを解き直す</h3>
+              <p>間違えた問題だけが残ります。正解すると外れるので、全部なくなるまでくり返せます。</p>
+            </li>
+          </ol>
+        </div>
+      </section>
+
+      <section class="section-block" aria-labelledby="features-heading">
+        <div class="container">
+          <h2 id="features-heading" class="section-heading">できること</h2>
+          <div class="grid-auto features">
+            <article class="card">
+              <h3 class="card__title">同じ問題ばかり出ません</h3>
+              <p>まだ出ていない問題から先に出します。全問が1周するまで、同じ問題は出ません。</p>
+            </article>
+            <article class="card">
+              <h3 class="card__title">続きから解けます</h3>
+              <p>途中で閉じても、進み具合が残ります。次に開いたときに、続きから解けます。</p>
+            </article>
+            <article class="card">
+              <h3 class="card__title">連続した問題も作れます</h3>
+              <p>1つの文章に複数の問いがある問題は、順番のとおりに続けて出せます。</p>
+            </article>
+            <article class="card">
+              <h3 class="card__title">科目ごとに分けて、まとめられます</h3>
+              <p>問題セットは、いくつでも登録できます。2つを合わせて、総復習用のセットも作れます。</p>
+            </article>
+            <article class="card">
+              <h3 class="card__title">Excel の CSV も読めます</h3>
+              <p>UTF-8 と Shift_JIS を自動で見分けます。形式の合わない行は読み飛ばし、行数をお知らせします。</p>
+            </article>
+            <article class="card">
+              <h3 class="card__title">ほかの端末に移せます</h3>
+              <p>問題と成績を1つのファイルに書き出し、別の端末やブラウザで復元できます。</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section id="csv-prompt" class="section-block" aria-labelledby="prompt-heading">
+        <div class="container">
+          <h2 id="prompt-heading" class="section-heading">AI で問題を作る</h2>
+          <ol class="plain-steps">
+            <li>下の文章をコピーし、テーマや問題数を書き換えて、AI（Gemini など）に送ります。</li>
+            <li>AI が出した表を、メモ帳などに貼り付け、名前の最後を <code>.csv</code>、文字コードを UTF-8 にして保存します。</li>
+            <li>保存したファイルを、クイズアプリの画面で読み込みます。</li>
+          </ol>
+
+          <div class="prompt-box">
+            <div class="prompt-box__head">
+              <strong>AI に送る文章（プロンプト）</strong>
+              <div class="cluster">
+                <button type="button" id="copyPromptBtn" class="btn btn--primary btn--sm">プロンプトをコピーする</button>
+              </div>
+            </div>
+            <pre id="csvPromptText" class="prompt-box__pre">以下のテーマについて、クイズ用のCSVを作成してください。
+
+【作成条件】
+- テーマ: （ここに学習テーマ、資格名、または覚えたい内容を記入）
+- 問題数: 10問
+- 難易度: 基本〜応用
+- 出力形式: CSVコードブロックのみ（前後の説明文は不要）
+
+【厳守するCSV仕様】
+1. 1行目のヘッダーは必ず次にする:
+index,group,quiz,answer,instruction,1,2,3,4
+2. 各列のルール:
+- index: 1から始まる連番の整数（重複不可）
+- group: 独立した問題は 0。連続して出題したい関連問題のみ同じ正の整数（例: 1）
+- quiz: 問題文（カンマや改行を含む場合はダブルクォーテーションで囲む）
+- answer: 正解の選択肢番号（1〜4の半角整数）
+- instruction: 正解の理由や復習ポイント（1〜2文で簡潔に）
+- 1,2,3,4: 選択肢のテキスト（空欄にしない）
+3. 文字コードは UTF-8 を前提とし、ダブルクォーテーションを本文中で使う場合は "" にエスケープしてください。</pre>
+          </div>
+
+          <p id="promptStatus" class="prompt-status" role="status" aria-live="polite"></p>
+          <div class="cluster">
+            <a class="btn" href="https://gemini.google.com/" target="_blank" rel="noopener noreferrer">Gemini を開く（外部サイト）</a>
+            <a class="btn btn--primary" href="./app.html">作った CSV を読み込む</a>
+          </div>
+
+          <div class="notice notice--highlight">
+            <p class="notice__title">AI で作るときの注意</p>
+            <ul>
+              <li>AI は間違えることがあります。解く前に、正解の番号と解説を確かめてください。</li>
+              <li>AI に貼り付けた内容は、その AI の会社に送られます。講義資料や教科書は、AI に渡してよいものかを先に確かめてください。</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section class="section-block" aria-labelledby="format-heading">
+        <div class="container">
+          <h2 id="format-heading" class="section-heading">CSV の書き方</h2>
+          <p>
+            表計算ソフトで自分で作るときの決まりです。クイズアプリの画面でサンプルの CSV を保存して、書き換えると簡単です。
+          </p>
+          <div class="table-wrap" tabindex="0" role="region" aria-label="CSV の列の表">
+            <table class="table">
+              <caption>CSV の列と、入れる値</caption>
+              <thead>
+                <tr>
+                  <th scope="col">列名</th>
+                  <th scope="col">必須</th>
+                  <th scope="col">型・形式</th>
+                  <th scope="col">説明</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>index</code></td>
+                  <td>必須</td>
+                  <td>整数（1〜）</td>
+                  <td>問題の番号です。重複していると、読み込むときに自動で振り直します。</td>
+                </tr>
+                <tr>
+                  <td><code>group</code></td>
+                  <td>必須</td>
+                  <td>整数（0〜）</td>
+                  <td>ふつうの問題は <code>0</code> にします。続けて出したい問題には、<code>1</code> 以上の同じ数を付けます。</td>
+                </tr>
+                <tr>
+                  <td><code>quiz</code></td>
+                  <td>必須</td>
+                  <td>文字列</td>
+                  <td>問題文です。カンマや改行を含むときは、<code>"</code> で囲みます（表計算ソフトでは自動で付きます）。</td>
+                </tr>
+                <tr>
+                  <td><code>answer</code></td>
+                  <td>必須</td>
+                  <td>整数（1〜）</td>
+                  <td>正解の選択肢の番号です。いちばん左の選択肢を <code>1</code> と数えます。</td>
+                </tr>
+                <tr>
+                  <td><code>instruction</code></td>
+                  <td>任意</td>
+                  <td>文字列</td>
+                  <td>答えたあとに出る解説です。</td>
+                </tr>
+                <tr>
+                  <td><code>1, 2, 3, ...</code></td>
+                  <td>必須（2列以上）</td>
+                  <td>文字列</td>
+                  <td>選択肢です。2つ以上必要です。列を増やすと、10個以上にもできます。空欄は飛ばします。</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container site-footer__inner">
+        <span>問題と成績は、お使いの端末のブラウザの中だけに保存します。</span>
+        <div class="cluster">
+          <a href="./app.html">クイズアプリ</a>
+          <a href="https://github.com/c0c25027/csv-quiz-web" target="_blank" rel="noopener noreferrer">ソースコード（GitHub）</a>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <script src="./assets/common.js"></script>
+</body>
+</html>

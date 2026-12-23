@@ -1,0 +1,2 @@
+# Issue の作成画面の設定です。様式に当てはまらない内容は、白紙の Issue で書けるようにします。
+blank_issues_enabled: true

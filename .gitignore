@@ -1,0 +1,160 @@
+# =====================================================================
+# .gitignore
+# 方針: 誤コミットしても事故にならないよう、秘密情報・個人環境・生成物を広めに除外する。
+# 除外したくないファイルが引っかかった場合は、末尾の「例外」に `!パス` を追加する。
+# 既にコミット済みのファイルは除外されないので、`git rm --cached <file>` で管理対象から外す。
+# =====================================================================
+
+# ---------------------------------------------------------------------
+# 1. 秘密情報(最重要)
+# ---------------------------------------------------------------------
+# 環境変数ファイル(.env.example だけは例外で管理する)
+.env
+.env.*
+*.env
+!.env.example
+!.env.*.example
+
+# 鍵・証明書
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+id_rsa*
+id_ed25519*
+id_ecdsa*
+*.ppk
+
+# クラウド・各種サービスの認証情報
+credentials*.json
+client_secret*.json
+service-account*.json
+*-credentials.json
+*.secret
+*.secrets
+secrets/
+secret/
+.secrets/
+.aws/
+.gcloud/
+.azure/
+.netrc
+.pypirc
+.docker/config.json
+*.tfvars
+*.tfstate
+*.tfstate.*
+.terraform/
+kubeconfig
+*.kubeconfig
+
+# 個人用・ローカル専用の設定
+*.local
+local_settings.py
+config.local.*
+settings.local.*
+
+# AI ツールの個人設定
+.claude/settings.local.json
+CLAUDE.local.md
+
+# ---------------------------------------------------------------------
+# 2. データ・個人情報が入りやすいファイル
+# ---------------------------------------------------------------------
+*.sqlite
+*.sqlite3
+*.db-journal
+*.dump
+*.sql.gz
+*.bak
+*.backup
+dump.rdb
+uploads/
+data/private/
+
+# ---------------------------------------------------------------------
+# 3. ログ・一時ファイル
+# ---------------------------------------------------------------------
+*.log
+logs/
+*.tmp
+*.temp
+*.swp
+*.swo
+*~
+tmp/
+temp/
+
+# ---------------------------------------------------------------------
+# 4. 依存関係・ビルド生成物
+# ---------------------------------------------------------------------
+# Node.js
+node_modules/
+.pnpm-store/
+.yarn/*
+!.yarn/releases
+.next/
+.nuxt/
+.svelte-kit/
+.turbo/
+.parcel-cache/
+.vite/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+.venv/
+env/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.tox/
+.ipynb_checkpoints/
+
+# Java / Kotlin / Go / Rust など
+*.class
+.gradle/
+
+# 汎用ビルド出力
+dist/
+coverage/
+.coverage
+htmlcov/
+*.lcov
+
+# ---------------------------------------------------------------------
+# 5. OS・エディタ
+# ---------------------------------------------------------------------
+# macOS
+.DS_Store
+.AppleDouble
+._*
+
+# Windows
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+
+# Linux
+.directory
+.Trash-*
+
+# エディタ・IDE(共有したい設定がある場合は例外に追加する)
+.idea/
+.vscode/*
+!.vscode/extensions.json
+*.code-workspace
+*.sublime-workspace
+
+# ---------------------------------------------------------------------
+# 例外
+# ---------------------------------------------------------------------
+!**/.gitkeep
+
+# 検査ツールの導入先(scripts/ci_tools.sh)
+/.tools/

@@ -1,0 +1,18 @@
+# 改行コードの統一
+# Windows で cloneしてもシェルスクリプトがCRLFになって壊れないようにする。
+* text=auto eol=lf
+
+# Windows専用スクリプトはCRLFのまま扱う
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.ps1 text eol=crlf
+
+# バイナリ(改行変換・差分表示をしない)
+*.png binary
+*.webp binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.pdf binary
+*.zip binary

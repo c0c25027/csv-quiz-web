@@ -1,0 +1,58 @@
+# CI: プッシュとプルリクエストごとに、秘密情報の検査・単体テスト・ブラウザでの通し検査を実行します。
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# 同じブランチで新しい実行が始まったら、古い実行を止めます
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  secrets:
+    name: 秘密情報の検査(gitleaks)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # 過去のコミットも検査するため、全履歴を取得します
+          fetch-depth: 0
+      - name: gitleaks の導入(版とチェックサムを固定)
+        run: |
+          bash scripts/ci_tools.sh install gitleaks
+          bash scripts/ci_tools.sh path >> "$GITHUB_PATH"
+      - name: 全履歴の検査
+        run: gitleaks git --redact --no-banner
+
+  test:
+    name: 単体テストと HTML の検査
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+      - run: bash scripts/test.sh
+
+  browser:
+    name: ブラウザでの通し検査
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Playwright の導入
+        run: |
+          python3 -m venv .venv
+          .venv/bin/pip install -r tests/e2e/requirements.txt
+          .venv/bin/playwright install --with-deps chromium firefox webkit
+      - name: 全機能を通す
+        run: .venv/bin/python tests/e2e/walk.py chromium firefox webkit

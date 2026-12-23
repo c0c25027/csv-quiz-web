@@ -1,0 +1,14 @@
+# Dependabot の設定です。週に1回、更新のプルリクエストを作ります。
+# 検査ツール(scripts/ci_tools.sh の版とチェックサム)は対象外のため、手で更新します。
+version: 2
+updates:
+  # GitHub Actions(コミットの SHA で固定した参照も更新されます)
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+  # ブラウザでの通し検査に使う Playwright
+  - package-ecosystem: "pip"
+    directory: "/tests/e2e"
+    schedule:
+      interval: "weekly"

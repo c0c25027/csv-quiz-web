@@ -1,0 +1,414 @@
+/* Web Design System の部品。tokens.css → base.css → components.css の順に読み込みます。
+   部品は3つのまとまりに分けます。
+     A. 共通の部品(ボタン・入力欄・カード・表・お知らせの箱など)
+     B. 読み物ページの部品(Cocoon の型を参考: 灰色の地に白い本文枠、本文+横の欄、見出しの飾り、目次、ブログカード、吹き出し)
+     C. 道具画面の部品(JIZURA の型を参考: 道具バー、切り替えボタン、等幅の小見出し、パネル)
+   決まり: 状態は色だけで伝えません。文言・記号・枠の形を必ず添えます(WCAG 1.4.1)。 */
+
+/* ============ A. 共通の部品 ============ */
+
+/* ボタン: 高さは 40px(--size-target)。最小の 24px(WCAG 2.5.8)より大きくします */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: var(--size-target);
+  min-width: var(--size-target);
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid var(--color-line-strong);
+  border-radius: var(--radius-sm);
+  background: var(--color-raised);
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  line-height: var(--leading-ui);
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color var(--duration-fast) var(--ease-standard),
+              border-color var(--duration-fast) var(--ease-standard);
+}
+.btn:hover { border-color: var(--color-text-muted); }
+.btn--primary {
+  background: var(--color-accent);
+  border-color: var(--color-accent-edge);
+  color: var(--color-on-accent);
+  font-weight: var(--weight-bold);
+}
+.btn--primary:hover { filter: brightness(1.06); }
+.btn--ghost { background: transparent; border-color: transparent; }
+.btn--ghost:hover { border-color: var(--color-line-strong); }
+.btn[disabled], .btn[aria-disabled="true"] {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+.btn svg { width: 1.1em; height: 1.1em; flex: none; }
+
+/* 入力欄 */
+.field { display: grid; gap: var(--space-1); }
+.field__label { font-size: var(--text-sm); font-weight: var(--weight-medium); }
+.field__hint { font-size: var(--text-xs); color: var(--color-text-muted); }
+.field__error { font-size: var(--text-xs); color: var(--color-danger); font-weight: var(--weight-medium); }
+.field__error::before { content: "エラー: "; }
+.input, .select, .textarea {
+  width: 100%;
+  min-height: var(--size-target);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-line-strong);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--text-md);
+  line-height: var(--leading-ui);
+}
+.textarea { min-height: 7rem; resize: vertical; }
+.input[aria-invalid="true"], .textarea[aria-invalid="true"] {
+  border-color: var(--color-danger);
+  border-width: var(--border-strong);
+}
+
+/* カード */
+.card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-md);
+  padding: var(--space-5);
+}
+.card > :last-child { margin-bottom: 0; }
+.card__title { font-size: var(--text-lg); margin-bottom: var(--space-2); }
+
+/* 小さなラベル(状態・分類)。色に加えて文言で伝えます */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: 0 var(--space-2);
+  border: 1px solid currentColor;
+  border-radius: var(--radius-pill);
+  font-size: var(--text-xs);
+  line-height: 1.6;
+  font-weight: var(--weight-medium);
+  color: var(--color-text-muted);
+}
+.badge--ok { color: var(--color-success); }
+.badge--danger { color: var(--color-danger); }
+.badge--accent { color: var(--color-accent-text); }
+
+/* お知らせの箱: 左の太線+見出しの文言で種類を伝えます */
+.notice {
+  --notice-color: var(--color-focus);
+  border: 1px solid var(--color-line);
+  border-left: 4px solid var(--notice-color);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  padding: var(--space-3) var(--space-4);
+  margin-block: var(--space-4);
+}
+.notice__title {
+  display: block;
+  font-weight: var(--weight-bold);
+  font-size: var(--text-sm);
+  margin-bottom: var(--space-1);
+}
+.notice > :last-child { margin-bottom: 0; }
+.notice--warn { --notice-color: var(--color-accent-edge); }
+.notice--danger { --notice-color: var(--color-danger); }
+.notice--ok { --notice-color: var(--color-success); }
+
+/* 表 */
+.table-wrap { overflow-x: auto; }
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-sm);
+}
+.table caption { text-align: left; font-weight: var(--weight-bold); margin-bottom: var(--space-2); }
+.table th, .table td {
+  text-align: left;
+  padding: var(--space-2) var(--space-3);
+  border-bottom: 1px solid var(--color-line);
+  vertical-align: top;
+}
+.table thead th { border-bottom: var(--border-strong) solid var(--color-line-strong); }
+.table td.num, .table th.num { text-align: right; font-variant-numeric: tabular-nums; }
+
+/* 図の枠(SVG の図解を入れる) */
+.figure {
+  margin: var(--space-6) 0;
+  padding: var(--space-4);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+.figure figcaption { font-size: var(--text-sm); color: var(--color-text-muted); margin-top: var(--space-3); }
+.figure svg text { fill: var(--color-text); font-family: var(--font-ui); }
+/* 図は縮めて文字を 14px 未満にしないため、狭い画面では横にスクロールさせます(図は WCAG 1.4.10 の例外に当たります) */
+.figure__scroll { overflow-x: auto; }
+.figure__scroll > svg { min-width: 36rem; }
+
+
+/* ============ B. 読み物ページの部品(Cocoon の型を参考) ============ */
+
+/* 地は一段沈んだ色、本文と横の欄は白い枠 */
+.layout-read { background: var(--color-raised); min-height: 100vh; }
+.layout-read__header {
+  background: var(--color-surface);
+  border-bottom: 1px solid var(--color-line);
+}
+.layout-read__header .container {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding-block: var(--space-3);
+}
+.site-title {
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  font-weight: var(--weight-bold);
+  color: var(--color-text);
+  text-decoration: none;
+}
+.global-nav ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--space-1); }
+.global-nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--size-target);
+  padding-inline: var(--space-3);
+  color: var(--color-text);
+  text-decoration: none;
+  border-bottom: 2px solid transparent;
+}
+.global-nav a[aria-current="page"] { border-bottom-color: var(--color-accent-edge); font-weight: var(--weight-bold); }
+
+/* 本文+横の欄。広い画面だけ2列(Cocoon は 1023px 以下で1列にします。ここでは 960px を境にします) */
+.layout-read__body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr); /* 中身の最小幅で列が広がらないようにします */
+  gap: var(--space-5);
+  padding-block: var(--space-5);
+}
+@media (min-width: 960px) {
+  .layout-read__body { grid-template-columns: minmax(0, 1fr) 20rem; }
+  .layout-read__body--no-side { grid-template-columns: minmax(0, 1fr); }
+}
+.read-main, .read-side {
+  background: var(--color-surface);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-sm);
+  padding: var(--space-5);
+}
+@media (min-width: 640px) { .read-main { padding: var(--space-7) var(--space-7); } }
+.read-side { align-self: start; font-size: var(--text-sm); }
+.read-side h2 {
+  font-size: var(--text-md);
+  padding: var(--space-2) var(--space-3);
+  background: var(--color-raised);
+  border-radius: var(--radius-sm);
+}
+
+/* 記事の本文: 読む文字は 18px、行間 1.8 */
+.article { font-size: var(--text-lg); }
+.article p { max-width: none; }
+.article h1 { font-size: var(--text-3xl); margin-bottom: var(--space-3); }
+.article h2 {
+  font-size: var(--text-2xl);
+  margin: var(--space-7) 0 var(--space-4);
+  padding: var(--space-4) var(--space-5);
+  background: var(--color-raised);
+  border-radius: var(--radius-sm);
+}
+.article h3 {
+  font-size: var(--text-xl);
+  margin: var(--space-7) 0 var(--space-3);
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid var(--color-line);
+  border-left: 6px solid var(--color-line-strong);
+}
+.article h4 {
+  font-size: var(--text-lg);
+  padding-block: var(--space-2);
+  border-block: 2px solid var(--color-line);
+}
+.article ul, .article ol { padding-left: 1.4em; }
+.article li + li { margin-top: var(--space-1); }
+
+/* 記事の情報(日付・分類) */
+.entry-meta { display: flex; flex-wrap: wrap; gap: var(--space-3); font-size: var(--text-sm); color: var(--color-text-muted); margin-bottom: var(--space-5); }
+
+/* パンくず */
+.breadcrumb ol { list-style: none; display: flex; flex-wrap: wrap; gap: var(--space-1); margin: 0; padding: 0; font-size: var(--text-sm); }
+.breadcrumb li + li::before { content: "›"; margin-right: var(--space-1); color: var(--color-text-muted); }
+.breadcrumb a { color: var(--color-text-muted); }
+.breadcrumb [aria-current="page"] { color: var(--color-text); }
+
+/* 目次 */
+.toc {
+  display: inline-block;
+  min-width: min(100%, 22rem);
+  border: 1px solid var(--color-line-strong);
+  border-radius: var(--radius-sm);
+  padding: var(--space-4) var(--space-5);
+  font-size: var(--text-md);
+  margin-block: var(--space-5);
+}
+.toc__title { display: block; font-weight: var(--weight-bold); text-align: center; margin-bottom: var(--space-2); }
+.toc ol { margin: 0; padding-left: 1.4em; }
+.toc ol ol { margin-top: var(--space-1); }
+.toc a { color: var(--color-text); }
+
+/* ブログカード(別の記事への案内) */
+.blogcard {
+  display: grid;
+  grid-template-columns: 7.5rem minmax(0, 1fr);
+  gap: var(--space-4);
+  align-items: start;
+  padding: var(--space-4);
+  margin-block: var(--space-5);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--color-text);
+  text-decoration: none;
+  line-height: var(--leading-ui);
+}
+.blogcard:hover { border-color: var(--color-line-strong); }
+.blogcard__thumb { aspect-ratio: 16 / 9; border-radius: var(--radius-sm); background: var(--color-raised); overflow: hidden; }
+.blogcard__thumb img, .blogcard__thumb svg { width: 100%; height: 100%; object-fit: cover; }
+.blogcard__title { display: block; font-weight: var(--weight-bold); margin-bottom: var(--space-1); text-decoration: underline; text-underline-offset: 0.2em; }
+.blogcard__snippet { display: block; font-size: var(--text-sm); color: var(--color-text-muted); }
+.blogcard__site { display: block; font-size: var(--text-xs); color: var(--color-text-muted); margin-top: var(--space-2); }
+@media (max-width: 479px) { .blogcard { grid-template-columns: 1fr; } }
+
+/* 吹き出し(会話形式の説明)。話し手の名前を必ず書きます */
+.speech {
+  display: grid;
+  grid-template-columns: 4.5rem minmax(0, 1fr);
+  gap: var(--space-4);
+  align-items: start;
+  margin-block: var(--space-5);
+}
+.speech--right { grid-template-columns: minmax(0, 1fr) 4.5rem; }
+.speech--right .speech__person { order: 2; }
+.speech__person { text-align: center; font-size: var(--text-xs); color: var(--color-text-muted); }
+.speech__icon {
+  display: block;
+  width: 4rem;
+  height: 4rem;
+  margin: 0 auto var(--space-1);
+  border-radius: 50%;
+  border: var(--border-strong) solid var(--color-line);
+  background: var(--color-raised);
+  overflow: hidden;
+}
+.speech__balloon {
+  position: relative;
+  padding: var(--space-3) var(--space-4);
+  border: var(--border-strong) solid var(--color-line-strong);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+.speech__balloon > :last-child { margin-bottom: 0; }
+.speech__balloon::before {
+  content: "";
+  position: absolute;
+  top: 1.25rem;
+  left: -9px;
+  width: 14px;
+  height: 14px;
+  background: var(--color-surface);
+  border-left: var(--border-strong) solid var(--color-line-strong);
+  border-bottom: var(--border-strong) solid var(--color-line-strong);
+  transform: rotate(45deg);
+}
+.speech--right .speech__balloon::before {
+  left: auto;
+  right: -9px;
+  transform: rotate(-135deg);
+}
+
+/* 記事の一覧(カード型) */
+.entry-list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-4); }
+.entry-card {
+  display: grid;
+  grid-template-columns: 10rem minmax(0, 1fr);
+  gap: var(--space-4);
+  color: var(--color-text);
+  text-decoration: none;
+}
+.entry-card__title { font-weight: var(--weight-bold); text-decoration: underline; text-underline-offset: 0.2em; }
+@media (max-width: 479px) { .entry-card { grid-template-columns: 1fr; } }
+
+/* フッター */
+.site-footer {
+  background: var(--color-surface);
+  border-top: 1px solid var(--color-line);
+  padding-block: var(--space-6);
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+/* ============ C. 道具画面の部品(JIZURA の型を参考) ============ */
+
+.layout-tool {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  min-height: 100vh;
+  background: var(--color-bg);
+}
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-4);
+  border-bottom: 1px solid var(--color-line);
+  background: var(--color-surface);
+}
+.toolbar__brand { font-family: var(--font-display); font-size: var(--text-lg); font-weight: var(--weight-bold); line-height: var(--leading-tight); margin: 0 auto 0 0; }
+.tool-body {
+  display: grid;
+  gap: 1px;
+  background: var(--color-line);
+}
+@media (min-width: 960px) { .tool-body { grid-template-columns: 18rem minmax(0, 1fr) 18rem; } }
+.panel { background: var(--color-surface); padding: var(--space-4); }
+.panel + .panel { border-top: 0; }
+
+/* 等幅の小見出し(設定の区切り) */
+.mono-label {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+  margin: var(--space-4) 0 var(--space-2);
+}
+.mono-label:first-child { margin-top: 0; }
+
+/* 切り替えボタンの組(1つだけ選ぶ)。選択中は枠+太字+✓で伝えます */
+.segmented { display: inline-flex; flex-wrap: wrap; gap: var(--space-1); }
+.segmented .btn[aria-pressed="true"] {
+  border-color: var(--color-focus);
+  border-width: var(--border-strong);
+  font-weight: var(--weight-bold);
+}
+.segmented .btn[aria-pressed="true"]::before { content: "✓"; }
+
+/* 作業領域(プレビューなど) */
+.stage {
+  display: grid;
+  place-items: center;
+  background: var(--color-bg);
+  min-height: 20rem;
+  padding: var(--space-5);
+}
+
+/* キーボード操作の案内 */
+.shortcut-list { display: grid; grid-template-columns: auto 1fr; gap: var(--space-1) var(--space-3); font-size: var(--text-sm); margin: 0; }
+.shortcut-list dt { white-space: nowrap; }
+.shortcut-list dd { margin: 0; color: var(--color-text-muted); }

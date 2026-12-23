@@ -1,0 +1,7 @@
+# gitleaks の設定です(pre-commit フックと CI が使います)。
+# 既定の規則をそのまま使います。誤検知は、該当行に「gitleaks:allow」のコメントを付けるか、
+# ここに許可の規則([[allowlists]])を足して対処します。
+title = "csv-quiz-web"
+
+[extend]
+useDefault = true

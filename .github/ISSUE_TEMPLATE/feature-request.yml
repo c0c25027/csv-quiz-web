@@ -1,0 +1,34 @@
+# Issue フォームです。
+name: 機能の提案
+description: 新しい機能や、今ある機能の改善を提案します。
+title: "[提案] "
+labels: ["提案"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: 困っていること
+      description: どんな場面で、何に困っているかを書きます。「〜したいのに、〜できない」の形が書きやすいです。
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: 提案
+      description: どうなるとよいかを書きます。画面や操作の例があれば、添えてください。
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: 今の対処や、ほかの方法
+      description: 今どう対処しているか、検討したほかの方法があれば書きます。
+    validations:
+      required: false
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: 確認
+      options:
+        - label: 同じ内容の Issue がないことを確かめました
+          required: true
